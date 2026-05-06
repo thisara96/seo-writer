@@ -1,12 +1,14 @@
 # SEOWriter - Article Rewriting & Publishing Guide
 
 ## Overview
-This script is designed to take an existing source article (provided in a local text file), completely rewrite it into a highly engaging, SEO-optimized blog post using the OpenAI API, and automatically publish it as a draft to your WordPress website.
+This script is designed to take one or more source articles (provided as URLs or local text files), scrape their text and images, and completely rewrite them into a highly engaging, SEO-optimized blog post using the OpenAI API. The script will automatically publish the generated content as a draft to your WordPress website.
 
-In accordance with specific project requirements, **this script does NOT use AI to generate images**.
+In accordance with specific project requirements, **this script does NOT use AI to generate images**, but instead perfectly preserves and embeds the original images from the source(s).
 
 ## Features
-- **Article Rewriting**: Thoroughly rewrites any source article to improve its tone, readability, and SEO structuring without losing facts.
+- **Multiple Source Support**: Combines information from multiple URLs or files into a single, cohesive article, or rewrites a single source to be 100% related while keeping plagiarism under 7%.
+- **Automatic Scraping & Image Extraction**: Automatically fetches article content and extracts embedded image placeholders directly from web URLs.
+- **Image Preservation**: Integrates all source images intelligently at the most accurate and contextually relevant places within the rewritten article.
 - **Automated Categorization**: Instructs the AI model to determine and set the category based on the source article content dynamically.
 - **SEO-Optimized**: Automatically formats the article with proper H2/H3 tags, bolded structures, "Key Takeaways" sections, Meta descriptions, and keyword-rich URL slugs.
 - **Automated WordPress Publishing**: Connects directly to your server and uploads the newly generated article and its metadata as a Draft to your WordPress site over XML-RPC.
@@ -32,30 +34,38 @@ WP_PASSWORD=your_wp_application_password
 ## How to Execute the Script
 
 ### Command Line Arguments
-- `--source_file` **(Required)**: The path to a text file containing the original source article you want to rewrite.
+- `--sources` **(Required)**: One or more URLs or paths to text files containing the source articles.
 - `--category` *(Optional)*: A fallback or suggested category. If omitted, the AI is prompted to dynamically determine the most accurate matching category from the text itself.
 
 ### Steps to Run
 
-1. **Prepare your Source Article:**
-   Save the entire original source article text into a basic text file, for example `article_to_rewrite.txt`.
+1. **Prepare your Sources:**
+   You can provide live web URLs or local text files containing the original source articles.
 
 2. **Run the Script:**
-   Execute the `generate_article.py` script via the command line, pointing to your prepared source file:
+   Execute the `generate_article.py` script via the command line, providing one or more sources separated by a space:
+   
+   **Single URL Example:**
    ```bash
-   python generate_article.py --source_file article_to_rewrite.txt
+   python generate_article.py --sources https://example.com/article
+   ```
+   
+   **Multiple URLs Example:**
+   ```bash
+   python generate_article.py --sources https://example.com/article1 https://example.com/article2
    ```
    
    **Example with a fallback category included:**
    ```bash
-   python generate_article.py --source_file article_to_rewrite.txt --category "Technology"
+   python generate_article.py --sources https://example.com/article1 --category "Technology"
    ```
 
 3. **What Happens Next?**
-   - The script immediately extracts the text from your file.
-   - It forwards the source material text to OpenAI's GPT-4o with strict guidelines to thoroughly rewrite it in an engaging manner and improve the technical formatting structure.
+   - The script scrapes the text and captures image placeholders from the provided URLs (or reads the files).
+   - If multiple sources are provided, the content is automatically aggregated.
+   - It forwards the source material text to OpenAI's GPT-4o with strict guidelines to thoroughly rewrite it (plagiarism < 7%), improve the technical formatting structure, and embed the original HTML image tags back into the content accurately.
    - The AI identifies and matches the article's natural category.
-   - The complete formatted article payload (receiving Title, Slugs, Formatting, SEO details) is parsed as a JSON response and then successfully handed over to the WordPress handling function.
+   - The complete formatted article payload (receiving Title, Slugs, Formatting, SEO details, Images) is parsed as a JSON response and then successfully handed over to the WordPress handling function.
    - It authenticates into your active WP integration and publishes a newly structured **draft** formatted properly.
 
 ## Maintenance and Further Edits
